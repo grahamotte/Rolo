@@ -53,7 +53,7 @@ final class Rolo: NSObject, NSApplicationDelegate {
         log("started \(bundleIdentifier); accessibility \(trusted ? "granted" : "NOT granted, switching won't work until it is")")
         Trackpads.gesture = gesture
         Trackpads.start()
-        Keys.start(switcher: switcher)
+        if trusted || prompt { Keys.start(switcher: switcher) }
         observePreview()
         observeWorkspace()
         #if APP_DEV
