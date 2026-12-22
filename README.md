@@ -1,6 +1,6 @@
 # Rolo
 
-Rolo is a window switcher for macOS. Swipe up or down with three fingers on the trackpad and a rolodex of the windows on your current desktop rolls past a fixed highlight; lift your fingers to switch to the highlighted window. A quick flick moves exactly one window, and holding and sliding moves further. Hold fn to see the list, or press fn+up/down to switch right away.
+Rolo is a window switcher for macOS. Swipe up or down with three fingers on the trackpad and a rolodex of the windows on your current desktop rolls past a fixed highlight; lift your fingers to switch to the highlighted window. A quick flick moves exactly one window, and holding and sliding moves further. Hold fn to see the list, or press fn+up/down to switch right away. Rolo lives in the menu bar, where Settings turns each trigger and the trackpad haptics on or off and quits Rolo until the next login.
 
 ## Install
 

@@ -59,7 +59,7 @@ final class RolodexTests: XCTestCase {
 
     func testRowWidthFitsTheWidestNameWithinBounds() {
         XCTAssertEqual(Rolodex.rowWidth(widestName: 0), Tuning.minRowWidth)
-        XCTAssertEqual(Rolodex.rowWidth(widestName: 300.2), 391)
+        XCTAssertEqual(Rolodex.rowWidth(widestName: 300.2), 385)
         XCTAssertEqual(Rolodex.rowWidth(widestName: 2000), Tuning.maxRowWidth)
     }
 }

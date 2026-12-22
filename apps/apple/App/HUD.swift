@@ -20,6 +20,8 @@ final class HUD {
     var holdUntil: CFTimeInterval = 0
 
     static let font = NSFont.systemFont(ofSize: Tuning.fontSize, weight: .medium)
+    static let selectedFont = NSFont.systemFont(ofSize: Tuning.fontSize, weight: .semibold)
+    static let detailFont = NSFont.systemFont(ofSize: Tuning.fontSize, weight: .regular)
 
     init() {
         panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -52,9 +54,19 @@ final class HUD {
 
         content.wantsLayer = true
         content.autoresizingMask = [.width, .height]
+        content.layer!.cornerRadius = Tuning.panelRadius
+        content.layer!.cornerCurve = .continuous
+        content.layer!.borderWidth = 1
+        content.layer!.borderColor = NSColor(white: 1, alpha: 0.12).cgColor
         background.addSubview(content)
         highlight.cornerRadius = Tuning.rowRadius
         highlight.cornerCurve = .continuous
+        highlight.borderWidth = 1
+        highlight.borderColor = NSColor(white: 1, alpha: 0.18).cgColor
+        highlight.shadowColor = NSColor.black.cgColor
+        highlight.shadowOpacity = 0.25
+        highlight.shadowRadius = 6
+        highlight.shadowOffset = CGSize(width: 0, height: -2)
         content.layer!.addSublayer(highlight)
     }
 
@@ -85,15 +97,13 @@ final class HUD {
         let layer = CALayer()
         let icon = CALayer()
         let text = CATextLayer()
-        var name = ""
+        var label = NSAttributedString()
         var offset: Int? // position relative to the center row, last layout
 
         init(icon image: NSImage, scale: CGFloat) {
             icon.contents = image
             icon.contentsGravity = .resizeAspect
             icon.frame = CGRect(x: Tuning.rowPad, y: Tuning.rowPad, width: Tuning.iconSize, height: Tuning.iconSize)
-            text.font = HUD.font
-            text.fontSize = Tuning.fontSize
             text.truncationMode = .end
             text.alignmentMode = .left
             text.contentsScale = scale
@@ -105,9 +115,21 @@ final class HUD {
         func setWidth(_ width: CGFloat) {
             layer.bounds = CGRect(x: 0, y: 0, width: width, height: Tuning.rowHeight)
             let height = (HUD.font.ascender - HUD.font.descender + HUD.font.leading).rounded(.up)
-            let x = Tuning.rowPad + Tuning.iconSize + 14
-            text.frame = CGRect(x: x, y: ((Tuning.rowHeight - height) / 2).rounded(), width: width - x - Tuning.rowPad - 8, height: height)
+            text.frame = CGRect(x: Tuning.textX, y: ((Tuning.rowHeight - height) / 2).rounded(), width: width - Tuning.textX - Tuning.textTrail, height: height)
         }
+
+        func setText(_ string: NSAttributedString) {
+            if string != label { label = string; text.string = string }
+        }
+    }
+
+    // App name, then the window's title or number in a quieter color
+    static func label(_ name: Win.Name, selected: Bool, colors: (app: NSColor, detail: NSColor)) -> NSAttributedString {
+        let out = NSMutableAttributedString(string: name.app, attributes: [.font: selected ? selectedFont : font, .foregroundColor: colors.app])
+        if let detail = name.detail {
+            out.append(NSAttributedString(string: "  \(detail)", attributes: [.font: detailFont, .foregroundColor: colors.detail]))
+        }
+        return out
     }
 
     func color(_ color: NSColor) -> CGColor {
@@ -140,7 +162,7 @@ final class HUD {
                 rows[window.id] = row
                 content.layer!.addSublayer(row.layer)
             }
-            let widest = names.values.map { ($0 as NSString).size(withAttributes: [.font: HUD.font]).width }.max() ?? 0
+            let widest = names.values.map { HUD.label($0, selected: true, colors: (.white, .white)).size().width }.max() ?? 0
             rowWidth = Rolodex.rowWidth(widestName: widest)
             shownIDs = ids
         }
@@ -149,7 +171,8 @@ final class HUD {
         let panelWidth = rowWidth + Tuning.panelPad * 2
         let panelHeight = rolodex.panelHeight
 
-        let label = color(.labelColor), white = NSColor.white.cgColor
+        let label = NSColor(cgColor: color(.labelColor)) ?? .white, secondary = NSColor(cgColor: color(.secondaryLabelColor)) ?? .gray
+        let selectedColors = (app: NSColor.white, detail: NSColor(white: 1, alpha: 0.75))
         CATransaction.begin()
         CATransaction.setAnimationDuration(Tuning.slideDuration)
         CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeOut))
@@ -163,11 +186,10 @@ final class HUD {
             let wraps = row.offset.map { abs($0 - offset) > 1 } ?? true
             if wraps { CATransaction.begin(); CATransaction.setDisableActions(true) }
             if setChanged { row.setWidth(rowWidth) }
-            if row.name != names[window.id]! { row.name = names[window.id]!; row.text.string = row.name }
+            row.setText(HUD.label(names[window.id]!, selected: offset == 0, colors: offset == 0 ? selectedColors : (label, secondary)))
             row.layer.position = CGPoint(x: panelWidth / 2, y: rolodex.y(offset))
             row.layer.transform = CATransform3DMakeScale(Tuning.rowScale(offset), Tuning.rowScale(offset), 1)
             row.layer.opacity = Tuning.rowAlpha(offset)
-            row.text.foregroundColor = offset == 0 ? white : label
             if wraps { CATransaction.commit() }
             row.offset = offset
         }

@@ -9,7 +9,7 @@ final class WinTests: XCTestCase {
     func testSingleWindowsUseTheAppName() {
         let names = Win.names([window(1, pid: 10), window(2, pid: 20)]) { $0 == 10 ? "Safari" : "Mail" }
 
-        XCTAssertEqual(names, [1: "Safari", 2: "Mail"])
+        XCTAssertEqual(names, [1: Win.Name(app: "Safari", detail: nil), 2: Win.Name(app: "Mail", detail: nil)])
     }
 
     func testRepeatsUseTheTitleOrANumberByWindowID() {
@@ -17,6 +17,11 @@ final class WinTests: XCTestCase {
 
         let names = Win.names(windows) { $0 == 10 ? "Safari" : "Mail" }
 
-        XCTAssertEqual(names, [1: "Safari — Docs", 2: "Safari 2", 3: "Safari 3", 4: "Mail"])
+        XCTAssertEqual(names, [
+            1: Win.Name(app: "Safari", detail: "Docs"),
+            2: Win.Name(app: "Safari", detail: "2"),
+            3: Win.Name(app: "Safari", detail: "3"),
+            4: Win.Name(app: "Mail", detail: nil),
+        ])
     }
 }

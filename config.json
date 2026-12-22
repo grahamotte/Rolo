@@ -29,7 +29,7 @@
     "size": "s-1vcpu-2gb"
   },
   "apps": {
-    "build": "0.1.0",
+    "build": "0.2.0",
     "homebrew": {
       "desc": "Window switcher for the current desktop, opened with a three-finger swipe or fn",
       "macos": "sequoia",
@@ -60,7 +60,7 @@
       },
       "android": {}
     },
-    "version": "0.1.0",
+    "version": "0.2.0",
     "whatsNew": "First release."
   }
 }
