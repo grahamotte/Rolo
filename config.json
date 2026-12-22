@@ -61,6 +61,6 @@
       "android": {}
     },
     "version": "0.2.0",
-    "whatsNew": "First release."
+    "whatsNew": "Rolo now lives in the menu bar, with Settings to turn the swipe, fn, and trackpad haptics on or off, and a Quit that stays quit until your next login. Each step of a swipe gives a light haptic click. The list has a refined look, with window titles or numbers shown in a quieter color."
   }
 }
