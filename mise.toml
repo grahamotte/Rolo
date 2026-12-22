@@ -20,14 +20,6 @@ shell = "bash -o errexit -o pipefail -c"
 # Dependencies
 #
 
-[tasks."dependencies:backend"]
-description = "Install Rails backend Ruby dependencies"
-run = "cd backend && mkdir -p log && bundle install"
-
-[tasks."dependencies:frontend"]
-description = "Install frontend packages with pnpm"
-run = "cd frontend && mkdir -p log && pnpm install"
-
 [tasks."dependencies:website"]
 description = "Install Astro website packages with pnpm"
 run = "cd website && mkdir -p log && pnpm install"
@@ -67,28 +59,6 @@ depends = ["dependencies:*"]
 description = "Delete component log files older than seven days"
 run = "find */log -type f -mtime +7 -exec rm -v {} \\;"
 
-[tasks."reset:db"]
-description = "Drop and recreate the development database, migrate it, and seed reset data"
-depends = ["dependencies:backend"]
-run = [
-  "cd backend && rm -rf db/schema.rb",
-  "cd backend && rails db:drop",
-  "cd backend && rails db:create",
-  "cd backend && rails db:migrate",
-  "cd backend && rails runner script/reset.rb",
-]
-
-[tasks."reset:frontend"]
-description = "Remove frontend builds, caches, and node_modules, then reinstall packages"
-run = [
-  "cd frontend && rm -rf build || true",
-  "cd frontend && rm -rf dist || true",
-  "cd frontend && rm -rf node_modules || true",
-  "cd frontend && rm -rf .vite || true",
-  "cd frontend && rm -rf .react-router || true",
-  "cd frontend && pnpm install",
-]
-
 [tasks."reset:website"]
 description = "Remove website builds, caches, and node_modules, then reinstall packages"
 run = [
@@ -97,60 +67,20 @@ run = [
 ]
 
 [tasks.reset]
-description = "Reset development database, frontend and website dependencies and caches, and old logs"
+description = "Reset website dependencies and caches and old logs"
 depends = ["reset:*"]
 
-#
-# DB
-#
-
-[tasks."db:add:migration"]
-description = "Generate a named Rails database migration"
-depends = ["dependencies:backend"]
-run = 'cd backend && rails g migration {{arg(name="name")}}'
-
-[tasks."db:reset"]
-description = "Drop and recreate the development database with migrations and reset data"
-depends = ["reset:db"]
-
-[tasks."db:migrate"]
-description = "Apply pending development database migrations"
-alias = ["migrate"]
-depends = ["dependencies:backend"]
-run = "cd backend && rails db:migrate"
-
-[tasks."db:rollback"]
-description = "Roll back the latest development database migration"
-alias = ["rollback"]
-depends = ["dependencies:backend"]
-run = "cd backend && rails db:rollback"
 
 #
 # Start
 #
 
-[tasks."start:backend"]
-description = "Start the development Rails API on port 3000"
-depends = ["dependencies:backend", "migrate", "start:details"]
-run = "cd backend && bin/rails server --port 3000"
-
-[tasks."start:jobs"]
-description = "Start development GoodJob workers with cron enabled"
-depends = ["dependencies:backend", "migrate", "start:details"]
-env = { GOOD_JOB_ENABLE_CRON = "true" }
-run = "cd backend && bundle exec good_job start"
-
 [tasks."start:portless"]
 description = "Start the local portless HTTPS proxy interactively"
-depends = ["dependencies:frontend"]
-dir = "frontend"
+depends = ["dependencies:website"]
+dir = "website"
 interactive = true
 run = "pnpm exec portless proxy start --https"
-
-[tasks."start:subdomains"]
-description = "Register backend aliases and start frontend sites for configured subdomains"
-depends = ["dependencies:frontend", "start:details"]
-run = "scripts/mise/start_subdomains.sh"
 
 [tasks."start:website"]
 description = "Start the Astro website dev server for the website subdomain"
@@ -163,38 +93,22 @@ depends = ["start:portless"]
 run = "scripts/mise/start_details.js"
 
 [tasks.start]
-description = "Start the development API, job workers, HTTPS proxy, frontend sites, and website configured in config.json"
+description = "Start the HTTPS proxy and the website configured in config.json"
 run = "scripts/mise/start.sh"
 
 #
 # Debug
 #
 
-[tasks.console]
-description = "Open an interactive development Rails console for humans; agents use runner or query"
-depends = ["dependencies:backend"]
-run = "cd backend && rails console"
-
 [tasks."console:production"]
 description = "Open an interactive production Rails console for humans; agents use runner:production or query:production"
 depends = ["dependencies:deploy"]
 run = "set -a && source .env.production && cd deploy && ruby fix.rb"
 
-[tasks.runner]
-description = "Run Ruby application code in development; can modify development data"
-depends = ["dependencies:backend"]
-env = { RAILS_LOG_LEVEL = "info" }
-run = 'cd backend && rails runner {{arg(name="code")}}'
-
 [tasks."runner:production"]
 description = "Run Ruby application code in production; can modify live data"
 depends = ["dependencies:deploy"]
 run = "set -a && source .env.production && cd deploy && ruby runner.rb"
-
-[tasks.query]
-description = "Execute SQL against the development database and print JSON rows"
-depends = ["dependencies:backend"]
-run = 'cd backend && rails runner script/query.rb {{arg(name="query")}}'
 
 [tasks."query:production"]
 description = "Query production PostgreSQL in a read-only transaction and print JSON rows"
@@ -204,11 +118,6 @@ run = "set -a && source .env.production && cd deploy && ruby query.rb"
 #
 # Test
 #
-
-[tasks."test:backend"]
-description = "Drop test databases of removed worktrees, load the schema into this checkout's test database, and run Rails backend unit tests"
-depends = ["dependencies:backend"]
-run = "cd backend && rails db:test:prune && rails db:test:prepare && rails test"
 
 [tasks."test:deploy"]
 description = "Run deployment tooling unit tests"
@@ -229,16 +138,6 @@ run = 'cd publish && bundle exec ruby -Itests -e "Dir.glob(\"tests/**/*_test.rb\
 description = "Run Swift app tests on macOS; skip on other platforms"
 run = 'if [ "$(uname)" != Darwin ]; then echo "Skipping Apple app tests on $(uname)"; exit 0; fi && cd apps/apple && cp Tests/Package.swift Package.swift && trap "rm Package.swift" EXIT && swift test --quiet --scratch-path ../../publish/tmp/apps/swift-tests'
 
-[tasks.tsc]
-description = "Type-check the frontend TypeScript code"
-depends = ["dependencies:frontend"]
-run = "cd frontend && pnpm exec tsc"
-
-[tasks."test:frontend"]
-description = "Type-check the frontend and run its tests"
-depends = ["tsc"]
-run = "cd frontend && pnpm test"
-
 [tasks."test:website"]
 description = "Type-check the Astro website"
 depends = ["dependencies:website"]
@@ -250,7 +149,7 @@ depends = ["dependencies:gems"]
 run = "scripts/mise/test_gems.sh"
 
 [tasks."test"]
-description = "Run all project test suites and frontend type checking"
+description = "Run all project test suites and the website type check"
 depends = ["test:*"]
 
 #
