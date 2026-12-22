@@ -1,7 +1,7 @@
 {
-  "domain": "codemoto.org",
-  "githubRepo": "git@github.com:grahamotte/CodeMoto.git",
-  "database": "codemoto",
+  "domain": "",
+  "githubRepo": "git@github.com:grahamotte/Rolo.git",
+  "database": "rolo",
   "operatorOnlyEnvKeys": [
     "APPLE_*",
     "CLOUDFLARE_TOKEN",
