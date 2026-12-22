@@ -1,9 +1,177 @@
 ---
 import config from "../../../config.json";
+import InstallCommand from "../components/InstallCommand.astro";
+import Rolodex from "../components/Rolodex.astro";
 import Layout from "../layouts/Layout.astro";
+import { repoUrl } from "../lib/repo";
+
+const repo = repoUrl(config.githubRepo);
+const install = "brew install grahamotte/tap/rolo";
+
+const triggers = [
+  {
+    title: "Swipe with three fingers",
+    keys: [],
+    points: [
+      "Swipe up or down on the trackpad and the list rolls open.",
+      "A quick flick moves exactly one window. Hold and slide to go further.",
+      "Lift your fingers to switch. A soft haptic click marks every step.",
+    ],
+  },
+  {
+    title: "Or reach for fn",
+    keys: ["fn", "↑", "↓"],
+    points: [
+      "Hold fn to see the list without switching anything.",
+      "Press fn with up or down to switch right away, one window per press.",
+      "fn with up or down takes over Page Up and Page Down. Turn fn off in Settings to get them back.",
+    ],
+  },
+];
+
+const features = [
+  {
+    title: "Just this desktop",
+    text: "Rolo lists the windows on the desktop you're looking at, so every window in the list is one you can see.",
+  },
+  {
+    title: "An order that stays put",
+    text: "Windows keep their place as you switch, so the next one is always where you left it. No shuffling by recent use.",
+  },
+  {
+    title: "Never steals focus",
+    text: "The list floats over your work without activating, and switches the way macOS does: the window comes forward, raised and focused.",
+  },
+  {
+    title: "Lives in the menu bar",
+    text: "No Dock icon. Settings turns the swipe, fn, and haptics on or off, and Quit keeps Rolo stopped until you open it again.",
+  },
+  {
+    title: "Starts with your Mac",
+    text: "Rolo runs at login and restarts itself if it ever crashes. Nothing to remember to open.",
+  },
+  {
+    title: "Private by design",
+    text: "No accounts, no analytics, and no network requests. Window names never leave your Mac.",
+  },
+];
 ---
 
 <Layout>
-  <h1 class="text-3xl">{config.site.title}</h1>
-  <p class="max-w-xl text-neutral-400">{config.site.description}</p>
+  <div class="mx-auto grid w-full max-w-6xl gap-x-16 px-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+    <div class="min-w-0">
+      <section class="pt-12 sm:pt-20">
+        <h1 class="max-w-xl font-display text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance sm:text-[3.5rem]">
+          Your windows, on a rolodex.
+        </h1>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-muted">
+          Rolo is a tiny window switcher for the Mac. Swipe three fingers up or down and the windows on your desktop roll
+          past a fixed highlight. Lift to switch. That's the whole party.
+        </p>
+        <div class="mt-9 flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center">
+          <InstallCommand command={install} class="bg-plate" />
+          <a href={`${repo}/releases/latest`} class="text-[0.9375rem] font-medium underline">Or download the app</a>
+        </div>
+        <p class="mt-5 text-sm text-muted">
+          Free and open source. Version {config.apps.version}, for macOS 15 or later. Signed and notarized by Apple.
+        </p>
+        <div class="mx-auto mt-14 max-w-sm lg:hidden">
+          <Rolodex />
+          <p class="mt-4 text-center text-sm text-muted">Scroll to roll the list.</p>
+        </div>
+      </section>
+
+      <section class="pt-24 md:pt-32">
+        <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
+          Two ways to roll
+        </h2>
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+          The window you're on sits in the highlight. The rest shrink and fade the farther they are from it, so the next
+          one is always the easiest to read.
+        </p>
+        <div class="mt-10 grid gap-x-10 gap-y-10 border-t border-hairline pt-8 sm:grid-cols-2">
+          {
+            triggers.map((trigger) => (
+              <div>
+                <h3 class="flex items-center gap-3 font-semibold">
+                  {trigger.title}
+                  {trigger.keys.length > 0 && (
+                    <span class="flex gap-1 text-sm" aria-hidden="true">
+                      {trigger.keys.map((key) => (
+                        <kbd>{key}</kbd>
+                      ))}
+                    </span>
+                  )}
+                </h3>
+                <ul class="mt-4 space-y-3">
+                  {trigger.points.map((point) => (
+                    <li class="flex gap-3 leading-relaxed text-pretty text-muted">
+                      <span class="mt-[0.6rem] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="pt-24 md:pt-32">
+        <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
+          Small, quick, and out of the way
+        </h2>
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+          Rolo does one thing. It's there the moment your fingers move and gone the moment they lift.
+        </p>
+        <ul class="mt-10 grid gap-x-10 border-t border-hairline sm:grid-cols-2">
+          {
+            features.map((feature) => (
+              <li class="border-b border-hairline py-6">
+                <h3 class="font-semibold">{feature.title}</h3>
+                <p class="mt-1.5 leading-relaxed text-pretty text-muted">{feature.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="pt-24 md:pt-32">
+        <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
+          Why it's not on the App Store
+        </h2>
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+          Reading raw trackpad touches and switching windows across apps takes private macOS frameworks that the App Store
+          doesn't allow, so Rolo comes from Homebrew and GitHub instead. Every build is signed with a Developer ID and
+          notarized by Apple.
+        </p>
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+          The first time it opens, Rolo asks for Accessibility access in System Settings. It needs that to catch fn with
+          up or down and to bring the window you picked to the front.
+        </p>
+      </section>
+
+      <section class="pt-24 pb-24 md:pt-32 md:pb-32">
+        <div class="flex flex-col items-start gap-6 rounded-[24px] border border-hairline bg-plate px-5 py-8 sm:px-8 sm:py-10">
+          <div class="flex items-center gap-5">
+            <img src="/icon.png" alt="" width="64" height="64" class="size-16 shrink-0" loading="lazy" />
+            <div>
+              <h2 class="font-display text-[1.375rem] font-semibold tracking-[-0.015em]">Start the party</h2>
+              <p class="mt-1 text-muted">
+                Install with Homebrew, open Rolo once, and update with <code class="font-mono text-[0.92em]">brew upgrade</code>.
+              </p>
+            </div>
+          </div>
+          <InstallCommand command={install} class="bg-paper" />
+        </div>
+      </section>
+    </div>
+
+    <aside class="hidden lg:block">
+      <div class="sticky top-[max(2rem,calc(50vh-15rem))] pt-20">
+        <Rolodex />
+        <p class="mt-5 text-center text-sm text-muted">Scroll to roll the list.</p>
+      </div>
+    </aside>
+  </div>
 </Layout>

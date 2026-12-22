@@ -139,9 +139,9 @@ description = "Run Swift app tests on macOS; skip on other platforms"
 run = 'if [ "$(uname)" != Darwin ]; then echo "Skipping Apple app tests on $(uname)"; exit 0; fi && cd apps/apple && cp Tests/Package.swift Package.swift && trap "rm Package.swift" EXIT && swift test --quiet --scratch-path ../../publish/tmp/apps/swift-tests'
 
 [tasks."test:website"]
-description = "Type-check the Astro website"
+description = "Type-check the Astro website and run its tests"
 depends = ["dependencies:website"]
-run = "cd website && pnpm exec astro check"
+run = "cd website && pnpm exec astro check && pnpm test"
 
 [tasks."test:gems"]
 description = "Run unit tests for all shared Ruby gems"

@@ -1,0 +1,145 @@
+---
+import { iconSize, offset, panelHeight, panelPad, rowAlpha, rowHeight, rowScale, top, windows } from "../lib/rolodex";
+
+const { class: className } = Astro.props as { class?: string };
+
+const count = windows.length;
+const row = (index: number) => {
+  const position = offset(index, 0, count);
+  const scale = rowScale(position);
+  return `transform: translate3d(0, ${top(position, count) - rowHeight / 2}px, 0) scale(${scale}); opacity: ${rowAlpha(position)}`;
+};
+---
+
+<div
+  data-rolodex
+  role="img"
+  aria-label="The Rolo list: windows roll past a fixed highlight in the middle as you scroll"
+  class:list={["hud relative mx-auto w-full max-w-[24rem]", className]}
+  style={`height: ${panelHeight(count)}px`}
+>
+  <div
+    class="highlight absolute"
+    style={`top: ${top(0, count) - rowHeight / 2}px; left: ${panelPad}px; right: ${panelPad}px; height: ${rowHeight}px`}
+  >
+  </div>
+  {
+    windows.map((window, index) => (
+      <div
+        data-row
+        data-selected={index === 0 ? "" : undefined}
+        aria-hidden="true"
+        class="row absolute top-0 flex items-center gap-3"
+        style={`left: ${panelPad}px; right: ${panelPad}px; height: ${rowHeight}px; ${row(index)}`}
+      >
+        <span
+          class="chip flex shrink-0 items-center justify-center font-semibold"
+          style={`width: ${iconSize}px; height: ${iconSize}px; --chip: ${window.color}`}
+        >
+          {window.glyph}
+        </span>
+        <span class="min-w-0 truncate pr-4 text-[1.0625rem] sm:text-lg">
+          <span class="app">{window.app}</span>
+          <span class="detail">&nbsp; {window.detail}</span>
+        </span>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { offset, rowAlpha, rowHeight, rowScale, selectedAt, slideDuration, top, windows, wrap, wraps } from "../lib/rolodex";
+
+  const count = windows.length;
+  const panels = [...document.querySelectorAll<HTMLElement>("[data-rolodex]")].map((panel) => ({
+    rows: [...panel.querySelectorAll<HTMLElement>("[data-row]")],
+    offsets: windows.map((_, index) => offset(index, 0, count)),
+  }));
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let start = 0;
+  let shown = 0;
+
+  const render = () => {
+    const selected = selectedAt(window.scrollY, start, count);
+    if (selected === shown) return;
+    shown = selected;
+    document.documentElement.style.setProperty("--glow", windows[selected].color);
+    for (const panel of panels) {
+      panel.rows.forEach((row, index) => {
+        const position = offset(index, selected, count);
+        const jump = reduced || wraps(panel.offsets[index], position);
+        row.style.transition = jump ? "none" : "";
+        row.style.transform = `translate3d(0, ${top(position, count) - rowHeight / 2}px, 0) scale(${rowScale(position)})`;
+        row.style.opacity = String(rowAlpha(position));
+        row.toggleAttribute("data-selected", position === 0);
+        panel.offsets[index] = position;
+      });
+    }
+  };
+
+  document.documentElement.style.setProperty("--slide", `${slideDuration}ms`);
+  window.addEventListener("scroll", () => requestAnimationFrame(render), { passive: true });
+  if (!reduced) {
+    setTimeout(() => {
+      start = wrap(start + 1, count);
+      render();
+    }, 1000);
+  }
+  render();
+</script>
+
+<style>
+  .hud {
+    border-radius: 24px;
+    background: rgb(36 36 42 / 0.88);
+    backdrop-filter: blur(24px) saturate(1.6);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow:
+      0 30px 60px -12px rgb(0 0 0 / 0.45),
+      0 8px 18px rgb(0 0 0 / 0.18);
+    color: white;
+    overflow: hidden;
+  }
+
+  .highlight {
+    border-radius: 14px;
+    background: var(--color-accent-hud);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  }
+
+  .row {
+    transform-origin: center;
+    transition:
+      transform var(--slide, 160ms) ease-out,
+      opacity var(--slide, 160ms) ease-out;
+    will-change: transform, opacity;
+    padding-left: 10px;
+  }
+
+  .chip {
+    border-radius: 10px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--chip) 80%, white), var(--chip));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+    color: white;
+    font-size: 1.25rem;
+  }
+
+  .app {
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.92);
+  }
+
+  .detail {
+    color: rgb(255 255 255 / 0.55);
+  }
+
+  .row[data-selected] .app {
+    font-weight: 600;
+    color: white;
+  }
+
+  .row[data-selected] .detail {
+    color: rgb(255 255 255 / 0.75);
+  }
+</style>
