@@ -1,7 +1,116 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --color-paper: light-dark(#f7f7f9, #111114);
+  --color-plate: light-dark(#ffffff, #1a1a1f);
+  --color-ink: light-dark(#17171c, #f2f2f5);
+  --color-muted: light-dark(#5b5b66, #a3a3ad);
+  --color-hairline: light-dark(#e2e2e8, #2b2b32);
+  --color-selection: light-dark(#ebebf0, #26262d);
+  --color-accent: light-dark(#0064d1, #3d9bff);
+  --color-accent-hud: #0a84ff;
+}
+
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0a84ff;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-paper: light-dark(#ffffff, #000000);
+    --color-ink: light-dark(#000000, #ffffff);
+    --color-muted: light-dark(#3a3a42, #c8c8d0);
+    --color-hairline: light-dark(#8e8e96, #6a6a72);
+    --color-accent: light-dark(#004ea6, #7ab9ff);
+  }
+}
+
 :root {
-  font-family: ui-monospace, monospace;
-  color: #fafafa;
-  background: #0a0a0a;
+  color-scheme: light dark;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: --glow 600ms ease-out;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent-hud) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+a {
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease-out, color 150ms ease-out;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+kbd {
+  display: inline-flex;
+  min-width: 1.75em;
+  height: 1.75em;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.4em;
+  border: 1px solid var(--color-hairline);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--color-plate);
+  font-family: var(--font-sans);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.party {
+  --party-strength: 22%;
+  background:
+    radial-gradient(55% 45% at 80% 8%, color-mix(in srgb, var(--glow) var(--party-strength), transparent), transparent),
+    radial-gradient(40% 35% at 8% 0%, color-mix(in srgb, #a24bd6 calc(var(--party-strength) / 2), transparent), transparent),
+    radial-gradient(40% 35% at 45% -10%, color-mix(in srgb, #ff375f calc(var(--party-strength) / 3), transparent), transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  .party {
+    --party-strength: 18%;
+  }
+}
+
+.prose-policy h1 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.prose-policy h2 {
+  padding-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.prose-policy p {
+  color: var(--color-muted);
+  line-height: 1.65;
+}
+
+.prose-policy code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
 }

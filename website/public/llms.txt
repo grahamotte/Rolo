@@ -1,0 +1,27 @@
+# Rolo
+
+> Rolo is a small native window switcher for macOS. A three-finger swipe up or down on the trackpad opens a rolodex-style list of the windows on the current desktop; lifting the fingers switches to the highlighted window. It is free and open source (MIT) and requires macOS 15 or later.
+
+Install with Homebrew: `brew install grahamotte/tap/rolo`, then open Rolo once, and update with `brew upgrade`. Or download the latest release from GitHub Releases and move `Rolo.app` to `/Applications`. Builds are signed with a Developer ID and notarized by Apple. Rolo is not on the Mac App Store because it uses private macOS frameworks (MultitouchSupport for raw trackpad touches and SkyLight for desktops and window activation).
+
+Features:
+
+- The selected window stays in a fixed highlight in the middle while the list rolls past it, with rows shrinking and fading away from the center.
+- A quick flick moves exactly one window; holding and sliding moves further. A haptic click marks each step.
+- Holding fn shows the list, and fn+up/down switches right away.
+- Only windows on the current desktop are listed, in an order that stays put as focus changes.
+- The list never takes focus. It has no Dock icon; a menu bar item opens Settings, which turns the swipe, fn, and haptics on or off, and quits Rolo.
+- Rolo starts at login and restarts if it crashes. Quit keeps it stopped until the next login or until it is opened again.
+- Rolo needs Accessibility access to catch fn+up/down and to switch windows.
+- No accounts, analytics, or network requests.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/grahamotte/Rolo/master/README.md): Installation and uninstalling.
+- [Privacy Policy](https://rolo.party/privacy): Rolo collects no personal information.
+
+## Optional
+
+- [Source code](https://github.com/grahamotte/Rolo): The Rolo repository on GitHub.
+- [Releases](https://github.com/grahamotte/Rolo/releases): Signed and notarized downloads and release notes.
+- [Issues](https://github.com/grahamotte/Rolo/issues): Bug reports and questions.

@@ -39,10 +39,10 @@
         "~/Library/Preferences/com.grahamotte.rolo.plist"
       ]
     },
-    "marketingUrl": "https://github.com/grahamotte/Rolo",
+    "marketingUrl": "https://rolo.party",
     "name": "Rolo",
     "skip_app_stores": true,
-    "supportUrl": "https://github.com/grahamotte/Rolo",
+    "supportUrl": "https://rolo.party",
     "targets": {
       "apple": {
         "macos": {
