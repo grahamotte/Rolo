@@ -1,5 +1,5 @@
 import XCTest
-@testable import AppCore
+@testable import RoloCore
 
 final class DebugCommandTests: XCTestCase {
     func testSnap() {

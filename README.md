@@ -1,58 +1,31 @@
-# Code Moto
+# Rolo
 
-Code Moto is a shared foundation for building and maintaining apps. It brings a Rails API, a React website, native Apple apps, and project tooling into one repository, so new projects can start with the same development, testing, deployment, and release workflow.
+Rolo is a window switcher for macOS. Swipe up or down with three fingers on the trackpad and a rolodex of the windows on your current desktop rolls past a fixed highlight; lift your fingers to switch to the highlighted window. A quick flick moves exactly one window, and holding and sliding moves further. Hold fn to see the list, or press fn+up/down to switch right away.
 
-Projects built on Code Moto keep their own Git history and configuration, and can merge improvements from this repository as the foundation evolves. Components can be added or removed to suit each project.
+## Install
 
-## What's included
+```sh
+brew install grahamotte/tap/rolo
+open -a Rolo
+```
 
-- **Backend:** Ruby on Rails with PostgreSQL and GoodJob background jobs.
-- **Frontend:** React, TypeScript, Vite, and Tailwind CSS, with separate sites for configured subdomains.
-- **Website:** Astro marketing site on Cloudflare Workers, served from the apex domain.
-- **Apps:** Swift apps targeting iOS, macOS, and tvOS, with simulator and App Store publishing tools.
-- **Operations:** Server provisioning and deployment, backups, and shared Ruby gems.
+Opening Rolo registers it to run at login. Grant it Accessibility in System Settings > Privacy & Security > Accessibility when macOS asks; Rolo needs it to catch fn+up/down and to switch windows. Its log is at `~/Library/Logs/rolo.log`.
 
-## Local development
+To stop Rolo running at login, turn it off in System Settings > General > Login Items, or run `/Applications/Rolo.app/Contents/MacOS/Rolo --unregister` before uninstalling.
 
-Install mise and PostgreSQL, and have PostgreSQL running locally. Apple app development and tests also require macOS with Xcode.
+Rolo uses private macOS APIs (MultitouchSupport for raw trackpad touches and SkyLight for desktops and window activation), so it is distributed through Homebrew and GitHub releases, never the Mac App Store.
 
-1. Run `mise install` to install the tool versions pinned in `mise.toml`.
-2. Create `.env.development` and `.env.production` with the keys in `.env.template`, filling in the values its hints call for. Projects registered in Mr. Moto with 1Password references can generate them by running Mr. Moto's `mr secrets` in the checkout instead.
-3. Run `mise dependencies` to install project dependencies.
-4. Run `mise db:migrate` to prepare the development database.
-5. Run `mise start` to start the API, background jobs, frontend sites, and website configured in `config.json`. It prints the local URLs; the API runs at `https://api.<name>.localhost`.
+## Development
 
-Non-secret project settings live in `config.json`, including the domain, GitHub repository, database name, subdomains, and app release details. Application credentials live in the gitignored `.env.*` files. Linear, GitHub/Forgejo PR operations, and macOS release uploads use Mr. Moto's central commands; repository-local tokens are not supported.
-
-## Common commands
+Rolo is based on [Code Moto](https://github.com/grahamotte/CodeMoto). Install mise and Xcode, then:
 
 | Command | Purpose |
 | --- | --- |
-| `mise test` | Run all test suites, including frontend type checking |
-| `mise tsc` | Type-check the frontend |
-| `mise console` | Open the Rails development console |
-| `mise simulate iphone` | Launch the iPhone app in a simulator |
-| `mise xcode` | Open the Apple app project |
-| `mise keychain` | Restore keychain settings left by an interrupted signing run; `--repair` resets the login keychain |
+| `mise install` | Install the pinned tool versions |
+| `mise test` | Run every test suite, including the Swift `RoloCore` tests |
+| `mise simulate macos` | Build and launch the Debug app beside the installed one |
+| `mise app:debug "preview\|/tmp/rolo"` | Show the list in the running Debug app and write before/after PNGs to `/tmp/rolo` |
+| `mise xcode` | Open the Xcode project |
+| `mise publish` | Sign, notarize, release, and update the Homebrew cask; follow [runbooks/publish.md](runbooks/publish.md) |
 
-Deployment and publishing use the project-specific instructions in [runbooks](runbooks). Mr. Moto owns card tracking, enqueueing, the review workflow, and the Code Moto merge rollout.
-
-## Starting another project
-
-Run `mise spawn Sundial` from this repository with the project's PascalCase name to create a sibling checkout with project configuration, generated environment files, and the `codemoto` remote. The name sets the directory, GitHub repository, and lowercased database name. The new project has no domain; set `domain` in its `config.json` before deploying it. Create its GitHub repository and review its configuration and credentials before using it. Repository registration and scheduling are handled separately by [Mr. Moto](https://github.com/grahamotte/MrMoto). Downstream projects use Mr. Moto's [merge runbook](https://github.com/grahamotte/MrMoto/blob/master/runbooks/merge.md) to bring in updates from Code Moto without replacing their history.
-
-## Repository guide
-
-| Directory | Contents |
-| --- | --- |
-| `backend/` | Rails API and background jobs |
-| `frontend/` | React sites and shared frontend code |
-| `apps/` | Native apps and screenshots |
-| `gems/` | Shared Ruby libraries |
-| `deploy/` | Infrastructure and deployment tooling |
-| `publish/` | App versioning, simulation, and publishing |
-| `manager/` | Project creation and Code Moto merges |
-| `runbooks/` | Deployment and publishing instructions |
-| `scripts/` | Scripts behind mise tasks |
-
-See [Apple credentials](docs/apple-credentials.md) for publishing setup and [AGENTS.md](AGENTS.md) for contribution rules.
+The tuning constants for the gesture and the list's look are in [`apps/apple/App/Tuning.swift`](apps/apple/App/Tuning.swift). See [AGENTS.md](AGENTS.md) for how the app is put together and the contribution rules.

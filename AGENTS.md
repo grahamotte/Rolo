@@ -24,15 +24,6 @@ The "Repo Specific" section blow contains rules specific to this repo only.
 12. On macOS, run root `mise` tasks from the worktree root in a non-login shell. For Codex `exec_command`, set `login: false` explicitly on each call that runs `mise`, including through wrappers. If Bundler reports system Ruby or a missing Bundler version, check tool resolution and retry the same root task this way before changing dependencies. Confirm the pinned tools with `mise which ruby` and `mise which bundle`; do not install gems into system Ruby, change lockfiles, or downgrade pinned versions to fix a shell-resolution failure. Agent shells on macOS run zsh, not bash: quote globs and URLs containing `?`, do not rely on unquoted variables splitting into words, remember that zsh arrays start at 1, and run bash scripts with `bash -c` or as a file with a bash shebang.
 13. `AGENTS.md` is the only agent-instruction file. Do not add `.agents/`, `.claude/`, `.codex/`, or `CLAUDE.md`; put repeatable operations in `runbooks/`.
 
-## API
-
-- The backend API is one GraphQL endpoint, `POST /graphql` on the `api` subdomain, built with graphql-ruby in `backend/app/graphql` around `AppSchema` and open to introspection.
-- Every root field in `Types::QueryType` and `Types::MutationType` declares `access:`, either `:public` or `:user`. `:user` takes `Authorization: Bearer` with either the 7-day JWT from the `createToken` mutation, refreshed in the `refresh-token` response header, or the user's non-expiring API token from `createApiToken`, which gets no `refresh-token` header, formatted `<prefix>_<user id>_<secret>` and stored as a bcrypt digest. Changing the password or calling `User#revoke_tokens!` invalidates the user's JWTs and deletes the API token. The prefix is `apiTokenPrefix` in `config.json`, or `database` when that is unset.
-- Raise `GraphQL::ExecutionError` with an `extensions.code` such as `NOT_FOUND`, `INVALID`, `UNAUTHENTICATED`, or `RATE_LIMITED` for expected failures, and limit public fields with `RateLimit`.
-- Batch associations and counts with `GraphQL::Dataloader` instead of loading them per object.
-- Frontends call the API through `gql` in `frontend/utils/req.ts` with Zod-validated responses.
-- Add plain routes only for responses that are not JSON or callers that cannot send GraphQL, such as `GET /noop/ping` for deploy status.
-
 ## Ruby
 
 - Use `.blank?` and `.present?` for presence checks instead of `.empty?`, `.nil?`, or truthiness checks.
@@ -43,9 +34,8 @@ The "Repo Specific" section blow contains rules specific to this repo only.
 
 - Treat nullable values as both `null` and `undefined`; use `nullish()` in Zod schemas and check for both states.
 - Use `pnpm`, not `npm`.
-- Use `mise tsc` to type-check.
+- Use `mise test:website` to type-check the website.
 - Prefer Lodash utilities over custom equivalents when Lodash is already available.
-- Use shadcn/ui components.
 - Use Tailwind CSS for styling.
 
 ## Testing
@@ -56,10 +46,6 @@ The "Repo Specific" section blow contains rules specific to this repo only.
 - Test each business-logic unit thoroughly. Configuration, generated files, framework shells, and other files without business logic do not need tests.
 - After every code change, run the whole suite with `mise test`.
 - Do not write integration tests.
-
-## Production Logs
-
-The droplet keeps its own logs and resource history; nothing is shipped elsewhere. Every service logs to the systemd journal at its real priority, so `journalctl -p err` finds errors: Rails as `api` and `job`, nginx errors as `nginx`, nginx access as `nginx_access` (one JSON object per request), and Postgres as `postgres`. Each error reported through `Rails.error`, including unhandled request and job exceptions, is one entry whose message holds `RAILS_ERROR ` followed by a JSON object with `type`, `message`, `fingerprint`, `severity`, `handled`, `source`, `request_id`, `job_class`, `job_id`, and `backtrace`. The GraphQL API answers failed sign-ins and rate limits with HTTP 200, so `nginx_access` cannot show them; each is one `api` warning whose message holds `AUTH_FAILURE ` followed by a JSON object: `bad_credentials` with `operation`, `ip`, and the normalized `email`, or `rate_limited` with the `limit` name, its `key` (an IP or email), `count`, and `to`. Passwords are never logged. `sar` keeps 28 days of per-minute CPU, load, memory, disk, and network history. Query both read-only with `mise deploy:cmd`.
 
 ## Apple Workflow
 
@@ -80,13 +66,11 @@ Every change to this repository follows Mr. Moto's workflow: run `mr workflow` b
 - `.env.template` - Template for the `.env.*` secret files: every key they hold across all environments, sorted one per line, each with a single-quoted hint for agents instead of a value.
 - `.env.*` - Gitignored secrets, identifiers issued or rotated with them, and `RAILS_ENV`/`NODE_ENV`. Do not expose secret values. Mr. Moto generates them from 1Password with its `secrets` command; each item stores one concealed field per env key, labeled with the key name, the file lists the item's keys sorted, and the template, the items, and the files hold the same keys, with empty values allowed. Check them with `mr secrets keys`, never by reading the files.
 - `.env.default` (history only) - Commit `d3e848a`, shared by every downstream repository, tracked an `.env.default` whose `DEPLOY_SSH_KEY`, `DEPLOY_SSH_KEY_PUB` (ed25519, `SHA256:yNlp6uQPJPIQgRn+vEgUlY4te/Hbwv4B6ymdtKuwEgg`), and `DEPLOY_PASSWORD` were examples never used on any host or account. They are not exposed secrets: do not report them or ask to rotate them or rewrite history.
-- `apps/` - Mobile apps for iOS and Android.
+- `apps/` - The Rolo macOS app and its tests.
 - `assets/` - Shared images and media.
-- `backend/` - Ruby on Rails API server.
 - `config.json` - Non-secret configuration, including mobile app release (`apps`) and subdomain (`subdomains`) settings. Code reads it directly instead of `ENV`. Each subdomain entry has a required `source`: `website` (the Astro site on Cloudflare Workers), `frontend` (a React site in `frontend/subdomains/<name>` served from the droplet), or `backend` (Rails on the droplet). The default layout puts the website at the apex and `www`, the React app at `app`, and the Rails API at `api`. A config with only `website` entries needs no droplet. A `frontend` entry may list `backendPaths`, nginx location matches such as `"/.well-known/"` or `"~ ^/(mcp|oauth/)"` that its server proxies to Rails instead of serving the React app. Deploy sends HSTS, `nosniff`, a referrer policy, and a same-origin Content Security Policy with the React app's responses but not with those Rails paths; a `frontend` entry's optional `contentSecurityPolicy` string replaces that policy, for example to allow an external font host. Optional `redirectDomains` lists other domains that `mise deploy` 301-redirects to `domain` through Cloudflare, keeping the path and query; deploy replaces each redirect zone's Single Redirect rules. Deploy adds Fastmail MX, DKIM, and SPF (`~all`) records and a `p=quarantine` DMARC record sending reports to `dmarc@` at the same domain to `domain` and every redirect domain, replacing any other SPF or DMARC record there. Optional `resendDomains` lists the domains that also send through Resend, each `{ "domain", "region", "dkimPublicKey" }` with the region and the `resend._domainkey` TXT value copied from the Resend dashboard; deploy adds that domain's `send` MX and SPF records and the Resend DKIM record, and replaces them when the config changes. Deploy writes the droplet one `.env`, mode 0600, holding `.env.production` without the keys and globs listed in the required `operatorOnlyEnvKeys`, which only the operator machine reads. Code Moto lists `APPLE_*`, `CLOUDFLARE_TOKEN`, `DEPLOY_PASSWORD`, `DEPLOY_SSH_KEY_*`, and `DIGITAL_OCEAN_TOKEN`; a project adds its own operator-only keys or removes any its droplet needs. Never list a key the app reads at runtime.
-- `deploy/` - Backend and frontend deployment tooling. On the droplet, the `api` and `job` services, migrations, `mise runner:production`, and the production console run as the unprivileged `app` user, which has no sudo or SSH keys, owns the production database, and can write only `backend/tmp`, `backend/storage`, `backend/log`, and its home. The passwordless-sudo deploy user runs everything else.
+- `deploy/` - Deployment tooling inherited from Code Moto. Rolo has no backend or frontend, so its droplet tooling is unused. On the droplet, the `api` and `job` services, migrations, `mise runner:production`, and the production console run as the unprivileged `app` user, which has no sudo or SSH keys, owns the production database, and can write only `backend/tmp`, `backend/storage`, `backend/log`, and its home. The passwordless-sudo deploy user runs everything else.
 - `docs/` - Project documentation in Markdown.
-- `frontend/` - React frontend sites served from the droplet.
 - `gems/` - Shared Ruby gems.
 - `website/` - Astro marketing website, deployed to Cloudflare Workers by `mise deploy`.
 - `manager/` - Project tooling for spawning new apps and Code Moto merges.
@@ -107,9 +91,31 @@ Run `mise tasks` to discover available tasks and their descriptions, including d
 
 ### Deployment
 
-This repository is not deployed. Code Moto is a template, so do not run `mise deploy` or the [deploy runbook](runbooks/deploy.md) for it, even when a card or comment says to deploy it; deploying creates a real droplet and changes DNS. The `deploy/` tooling is inherited by downstream repositories, which are usually deployed. Backported changes reach production through each downstream's own merge and deploy.
+This repository is not deployed. Do not run `mise deploy` or the [deploy runbook](runbooks/deploy.md). The `deploy/` tooling is inherited from Code Moto and unused.
 
-Every Code Moto downstream repository states deployment in its own Repo Specific section with one of these lines, and merges preserve it:
+### Rolo
 
-- Not deployed: "This repository is not deployed. Do not run `mise deploy` or the [deploy runbook](runbooks/deploy.md). The `deploy/` tooling is inherited from Code Moto and unused."
-- Deployed: "This repository is deployed to <host or domain> with `mise deploy` and the [deploy runbook](runbooks/deploy.md)."
+Rolo is a native macOS window switcher (macOS 15+). A three-finger swipe up or down on the trackpad opens a rolodex-style list of the windows on the current desktop: the selected window stays in a fixed highlight in the middle while the list rolls past it, with rows shrinking and fading away from the center. Lifting the fingers switches to the selected window; a quick flick moves exactly one window, and holding and sliding moves further. Holding fn shows the list, and fn+up/down switches right away. It has no Dock icon, menu bar item, or windows of its own.
+
+Rolo uses private APIs, so it is never submitted to the Mac App Store (`skip_app_stores` in `config.json`). It is distributed as a signed and notarized repository release and through the `rolo` Homebrew cask in `grahamotte/homebrew-tap`, which `mise publish` updates from `apps.homebrew` in `config.json` after each release.
+
+Code Moto's backend, frontend, and Android components were removed. A Code Moto merge that changes files under `backend/`, `frontend/`, or `apps/android/` stops with modify/delete conflicts; resolve them by deleting those files again with `git rm`.
+
+### Apple App Architecture
+
+- The app source is in `apps/apple/App`; the Xcode project is `apps/apple/App.xcodeproj` with the `Rolo` scheme and target, which builds `Rolo.app`.
+- `RoloMain` is the entry point. A Release build started any way other than by launchd registers the launch agent `com.grahamotte.rolo` with `SMAppService.agent`, from `apps/apple/LaunchAgents/com.grahamotte.rolo.plist` copied into `Contents/Library/LaunchAgents`, and exits once launchd runs Rolo; the agent has `RunAtLoad` and `KeepAlive`, so Rolo starts at login and restarts if it exits. If the agent needs approval, Rolo opens Login Items settings and keeps running until logout. `Rolo --unregister` removes the agent. Debug builds never register it and run in the process `open` starts.
+- `Log` sends stderr to `~/Library/Logs/rolo.log`, or `~/Library/Logs/<bundle id without com.grahamotte.>.log` for Debug builds, and truncates it at launch once it passes 5 MB.
+- `Tuning` holds every tuning constant: open and step distances, flick and chain times, the fn minimum show time, slide duration, row and panel sizes, and the rolodex scale and fade. Change the feel there.
+- `Gesture` turns trackpad frames into three-finger vertical swipes and calls its `GestureHandler` (`Switcher`) to begin, move, commit, or cancel a pick. `Trackpads` feeds it from the private MultitouchSupport framework, whose touch struct layout is declared in `App/Rolo-Bridging-Header.h`, and restarts the trackpads after wake.
+- `Keys` watches fn with a global flagsChanged monitor and catches fn+up/down, which Mac keyboards send as Page Up/Page Down with the fn flag, with a session event tap that swallows them.
+- `Windows` lists the normal windows on the current desktop with the private SkyLight space calls, finds the focused window with `_AXUIElementGetWindow`, and activates a window the way AltTab does, with `_SLPSSetFrontProcessWithOptions`, a synthetic WindowServer event, and an Accessibility raise. Cycle order is by window id, so it stays put as focus changes.
+- `Rolodex` is the list's layout: each window's offset from the center row, row heights and positions, and the panel size. `HUD` draws it in a non-activating panel with Core Animation layers, moved to the current desktop each time it opens, and `Switcher` picks and switches windows.
+- Rolo needs Accessibility for the event tap and for switching windows. Grants are tied to the signature, so Debug builds are signed with the Apple Development identity and releases with Developer ID; an ad-hoc signature would lose the grant on every build. The Homebrew copy and each Debug bundle ID need their own grant once.
+- Posting the distributed notification `<bundle id>.preview`, `com.grahamotte.rolo.preview` for the installed app, shows the list for 3 seconds and slides one step after 1 second without switching anything. With a folder path as the notification's object, it writes `preview-1.png` and `preview-2.png` of the list there.
+
+### Apple Workflow
+
+- Use `mise simulate macos` to build and launch the Debug app and `mise xcode` to open the project. To check the list, run `mise app:debug "preview|/tmp/rolo"`, which runs the preview above and writes its PNGs there about 1.5 seconds later, then read them. The Debug build needs its own Accessibility grant to switch windows or catch fn+up/down; the preview works without it.
+- `mise test` runs the `RoloCore` package tests in `apps/apple/Tests`, which compile the non-UI files listed in `Tests/Package.swift`. Add new business-logic files to its `sources` and app-only files to its `exclude`.
+- Use the [publish runbook](runbooks/publish.md) for versioning and the signed, notarized GitHub release workflow.
