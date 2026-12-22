@@ -30,6 +30,7 @@ final class Switcher: GestureHandler {
         hud.present() // opens with the starting window in the middle...
         hud.current = Rolodex.neighbor(of: origin, step, in: windows.map(\.id))
         hud.render() // ...and slides to the first pick
+        if hud.current != origin { Trackpads.tick() }
         log("pick \(origin) -> \(hud.current!)")
     }
 
@@ -37,9 +38,11 @@ final class Switcher: GestureHandler {
         guard hud.picking, let current = hud.current else { return }
         let windows = Windows.ordered()
         guard !windows.isEmpty else { return }
-        hud.current = Rolodex.neighbor(of: current, step, in: windows.map(\.id))
+        let next = Rolodex.neighbor(of: current, step, in: windows.map(\.id))
+        hud.current = next
         hud.render()
-        log("pick -> \(hud.current!)")
+        if next != current { Trackpads.tick() }
+        log("pick -> \(next)")
     }
 
     // Fingers lifted: close the list first, then switch

@@ -43,3 +43,9 @@ void MTRegisterContactFrameCallback(MTDeviceRef device, MTContactCallbackFunctio
 void MTUnregisterContactFrameCallback(MTDeviceRef device, MTContactCallbackFunction callback);
 int MTDeviceStart(MTDeviceRef device, int mode);
 int MTDeviceStop(MTDeviceRef device);
+
+int MTDeviceGetDeviceID(MTDeviceRef device, uint64_t *deviceID);
+CFTypeRef MTActuatorCreateFromDeviceID(uint64_t deviceID) CF_RETURNS_RETAINED;
+int MTActuatorOpen(CFTypeRef actuator);
+int MTActuatorClose(CFTypeRef actuator);
+int MTActuatorActuate(CFTypeRef actuator, int actuationID, uint32_t unknown1, float unknown2, float unknown3);

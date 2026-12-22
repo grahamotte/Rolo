@@ -15,7 +15,7 @@ enum Keys {
     private static func monitorFn(hud: HUD) {
         NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { event in
             let fn = event.modifierFlags.contains(.function)
-            if event.keyCode == 63 && fn {
+            if event.keyCode == 63 && fn && Preferences.shared.fn {
                 if !hud.fnHeld {
                     hud.fnHeld = true
                     if !hud.visible { hud.current = nil }
@@ -44,7 +44,7 @@ enum Keys {
                 return Unmanaged.passUnretained(event)
             }
             let code = event.getIntegerValueField(.keyboardEventKeycode)
-            guard code == Keys.pageUp || code == Keys.pageDown, event.flags.contains(.maskSecondaryFn),
+            guard Preferences.shared.fn, code == Keys.pageUp || code == Keys.pageDown, event.flags.contains(.maskSecondaryFn),
                   event.flags.isDisjoint(with: Keys.otherModifiers) else { return Unmanaged.passUnretained(event) }
             if type == .keyDown { DispatchQueue.main.async { Keys.switcher?.cycle(code == Keys.pageUp ? -1 : 1) } }
             return nil

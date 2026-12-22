@@ -40,6 +40,6 @@ struct Rolodex {
     }
 
     static func rowWidth(widestName: CGFloat) -> CGFloat {
-        min(Tuning.maxRowWidth, max(Tuning.minRowWidth, (Tuning.rowPad + Tuning.iconSize + 14 + widestName + Tuning.rowPad + 8).rounded(.up)))
+        min(Tuning.maxRowWidth, max(Tuning.minRowWidth, (Tuning.textX + widestName + Tuning.textTrail).rounded(.up)))
     }
 }
