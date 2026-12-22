@@ -29,7 +29,7 @@
     "size": "s-1vcpu-2gb"
   },
   "apps": {
-    "build": "0.2.0",
+    "build": "0.2.1",
     "homebrew": {
       "desc": "Window switcher for the current desktop, opened with a three-finger swipe or fn",
       "macos": "sequoia",
@@ -60,7 +60,7 @@
       },
       "android": {}
     },
-    "version": "0.2.0",
-    "whatsNew": "Rolo now lives in the menu bar, with Settings to turn the swipe, fn, and trackpad haptics on or off, and a Quit that stays quit until your next login. Each step of a swipe gives a light haptic click. The list has a refined look, with window titles or numbers shown in a quieter color."
+    "version": "0.2.1",
+    "whatsNew": "Bug fixes."
   }
 }
