@@ -64,20 +64,20 @@ const features = [
         <h1 class="max-w-xl font-display text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance sm:text-[3.5rem]">
           Your windows, on a rolodex.
         </h1>
-        <p class="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-pretty text-ink-2">
           Rolo is a tiny window switcher for the Mac. Swipe three fingers up or down and the windows on your desktop roll
           past a fixed highlight. Lift to switch. That's the whole party.
         </p>
         <div class="mt-9 flex flex-col items-start gap-x-6 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center">
-          <InstallCommand command={install} class="bg-plate" />
+          <InstallCommand command={install} class="bg-card" />
           <a href={`${repo}/releases/latest`} class="text-[0.9375rem] font-medium underline">Or download the app</a>
         </div>
-        <p class="mt-5 text-sm text-muted">
+        <p class="mt-5 text-sm text-ink-2">
           Free and open source. Version {config.apps.version}, for macOS 15 or later. Signed and notarized by Apple.
         </p>
         <div class="mx-auto mt-14 max-w-sm lg:hidden">
           <Rolodex />
-          <p class="mt-4 text-center text-sm text-muted">Scroll to roll the list.</p>
+          <p class="mt-4 text-center text-sm text-ink-2">Scroll to roll the list.</p>
         </div>
       </section>
 
@@ -85,11 +85,11 @@ const features = [
         <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
           Two ways to roll
         </h2>
-        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-ink-2">
           The window you're on sits in the highlight. The rest shrink and fade the farther they are from it, so the next
           one is always the easiest to read.
         </p>
-        <div class="mt-10 grid gap-x-10 gap-y-10 border-t border-hairline pt-8 sm:grid-cols-2">
+        <div class="mt-10 grid gap-x-10 gap-y-10 border-t border-line pt-8 sm:grid-cols-2">
           {
             triggers.map((trigger) => (
               <div>
@@ -105,7 +105,7 @@ const features = [
                 </h3>
                 <ul class="mt-4 space-y-3">
                   {trigger.points.map((point) => (
-                    <li class="flex gap-3 leading-relaxed text-pretty text-muted">
+                    <li class="flex gap-3 leading-relaxed text-pretty text-ink-2">
                       <span class="mt-[0.6rem] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                       {point}
                     </li>
@@ -121,15 +121,15 @@ const features = [
         <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
           Small, quick, and out of the way
         </h2>
-        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-ink-2">
           Rolo does one thing. It's there the moment your fingers move and gone the moment they lift.
         </p>
-        <ul class="mt-10 grid gap-x-10 border-t border-hairline sm:grid-cols-2">
+        <ul class="mt-10 grid gap-x-10 border-t border-line sm:grid-cols-2">
           {
             features.map((feature) => (
-              <li class="border-b border-hairline py-6">
+              <li class="border-b border-line py-6">
                 <h3 class="font-semibold">{feature.title}</h3>
-                <p class="mt-1.5 leading-relaxed text-pretty text-muted">{feature.text}</p>
+                <p class="mt-1.5 leading-relaxed text-pretty text-ink-2">{feature.text}</p>
               </li>
             ))
           }
@@ -140,29 +140,29 @@ const features = [
         <h2 class="max-w-lg font-display text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-balance">
           Why it's not on the App Store
         </h2>
-        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-ink-2">
           Reading raw trackpad touches and switching windows across apps takes private macOS frameworks that the App Store
           doesn't allow, so Rolo comes from Homebrew and GitHub instead. Every build is signed with a Developer ID and
           notarized by Apple.
         </p>
-        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-muted">
+        <p class="mt-4 max-w-lg leading-relaxed text-pretty text-ink-2">
           The first time it opens, Rolo asks for Accessibility access in System Settings. It needs that to catch fn with
           up or down and to bring the window you picked to the front.
         </p>
       </section>
 
       <section class="pt-24 pb-24 md:pt-32 md:pb-32">
-        <div class="flex flex-col items-start gap-6 rounded-[24px] border border-hairline bg-plate px-5 py-8 sm:px-8 sm:py-10">
+        <div class="flex flex-col items-start gap-6 rounded-[24px] border border-line bg-card px-5 py-8 sm:px-8 sm:py-10">
           <div class="flex items-center gap-5">
             <img src="/icon.png" alt="" width="64" height="64" class="size-16 shrink-0" loading="lazy" />
             <div>
               <h2 class="font-display text-[1.375rem] font-semibold tracking-[-0.015em]">Start the party</h2>
-              <p class="mt-1 text-muted">
+              <p class="mt-1 text-ink-2">
                 Install with Homebrew, open Rolo once, and update with <code class="font-mono text-[0.92em]">brew upgrade</code>.
               </p>
             </div>
           </div>
-          <InstallCommand command={install} class="bg-paper" />
+          <InstallCommand command={install} class="bg-page" />
         </div>
       </section>
     </div>
@@ -170,7 +170,7 @@ const features = [
     <aside class="hidden lg:block">
       <div class="sticky top-[max(2rem,calc(50vh-15rem))] pt-20">
         <Rolodex />
-        <p class="mt-5 text-center text-sm text-muted">Scroll to roll the list.</p>
+        <p class="mt-5 text-center text-sm text-ink-2">Scroll to roll the list.</p>
       </div>
     </aside>
   </div>

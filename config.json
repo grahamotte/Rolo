@@ -12,7 +12,10 @@
   "site": {
     "title": "Rolo",
     "description": "A rolodex of the windows on your current desktop, opened with a three-finger swipe or fn.",
-    "themeColor": "oklch(0 0 0)"
+    "themeColor": "#f7f7f9",
+    "themeColorDark": "#111114",
+    "appLayout": true,
+    "footerNote": "Free forever. Open source under the MIT license."
   },
   "subdomains": [
     {
