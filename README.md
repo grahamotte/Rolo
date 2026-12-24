@@ -17,7 +17,7 @@ Rolo uses private macOS APIs (MultitouchSupport for raw trackpad touches and Sky
 
 ## Development
 
-Rolo is based on [Code Moto](https://github.com/grahamotte/CodeMoto). Install mise and Xcode, then:
+Rolo is based on [Code Moto](https://github.com/grahamotte/CodeMoto). Install mise, Xcode, and PostgreSQL, have PostgreSQL running locally, then:
 
 | Command | Purpose |
 | --- | --- |

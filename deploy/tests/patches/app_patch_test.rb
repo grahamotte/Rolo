@@ -2,7 +2,6 @@ require_relative "../test_helper"
 
 class AppPatchTest < Minitest::Test
   def test_always
-    skip "This repository has no backend or frontend" unless File.directory?(File.expand_path("../../../frontend", __dir__))
     commands = []
     services = []
     Cmd.stubs(:ssh).with { |command, *| commands << command; true }.returns("")
