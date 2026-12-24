@@ -32,14 +32,22 @@ class SafetyTest < Minitest::Test
     assert_empty actual - expected
   end
 
-  def test_gems_have_one_unit_test_file
+  def test_frontend_and_gems_have_one_unit_test_file
+    frontend_sources = Dir[File.join(repo_root, "frontend/{components,utils}/*.{ts,tsx}")]
+      .map { |path| File.basename(path).sub(/\.tsx?\z/, "") }
+      .sort
+    frontend_tests = Dir[File.join(repo_root, "frontend/tests/{components,utils}/*.test.{ts,tsx}")]
+      .map { |path| File.basename(path).sub(/\.test\.tsx?\z/, "") }
+      .sort
     gem_sources = Dir[File.join(repo_root, "gems/*/lib/*.rb")]
     missing_gem_tests = gem_sources.reject do |path|
       gem_root = File.dirname(File.dirname(path))
       File.file?(File.join(gem_root, "test", "#{File.basename(path, ".rb")}_test.rb"))
     end
 
+    refute_empty frontend_sources
     refute_empty gem_sources
+    assert_equal frontend_sources, frontend_tests
     assert_equal [], missing_gem_tests
   end
 
